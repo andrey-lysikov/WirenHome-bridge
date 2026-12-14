@@ -1,1 +1,1 @@
-deb [arch=arm64 signed-by=/usr/share/keyrings/wirenhome-bridge.gpg] https://andrey-lysikov.github.io/WirenHome-bridge stable main
+deb [arch=arm64 signed-by=/usr/share/keyrings/wirenhome-bridge.gpg] https://raw.githubusercontent.com/andrey-lysikov/WirenHome-bridge/repo stable main

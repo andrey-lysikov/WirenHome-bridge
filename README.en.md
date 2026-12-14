@@ -21,8 +21,8 @@ Apple Home bridge for Wiren Board controllers.
 Requires Wiren Board firmware based on Debian 13 or newer (arm64)
 
 ```bash
-curl -fsSL https://andrey-lysikov.github.io/WirenHome-bridge/wirenhome-bridge.gpg -o /usr/share/keyrings/wirenhome-bridge.gpg
-echo "deb [arch=arm64 signed-by=/usr/share/keyrings/wirenhome-bridge.gpg] https://andrey-lysikov.github.io/WirenHome-bridge stable main" > /etc/apt/sources.list.d/wirenhome-bridge.list
+curl -fsSL https://raw.githubusercontent.com/andrey-lysikov/WirenHome-bridge/repo/wirenhome-bridge.gpg -o /usr/share/keyrings/wirenhome-bridge.gpg
+echo "deb [arch=arm64 signed-by=/usr/share/keyrings/wirenhome-bridge.gpg] https://raw.githubusercontent.com/andrey-lysikov/WirenHome-bridge/repo stable main" > /etc/apt/sources.list.d/wirenhome-bridge.list
 apt update
 apt install wirenhome-bridge
 ```
@@ -30,7 +30,7 @@ apt install wirenhome-bridge
 Or install the latest package directly:
 
 ```bash
-curl -fsSLO https://andrey-lysikov.github.io/WirenHome-bridge/wirenhome-bridge_latest_arm64.deb
+curl -fsSLO https://raw.githubusercontent.com/andrey-lysikov/WirenHome-bridge/repo/wirenhome-bridge_latest_arm64.deb
 apt install ./wirenhome-bridge_latest_arm64.deb
 ```
 

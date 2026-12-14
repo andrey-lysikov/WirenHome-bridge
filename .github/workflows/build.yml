@@ -1,6 +1,8 @@
 name: Build
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 jobs:
@@ -46,4 +48,5 @@ jobs:
         with:
           name: wirenhome-bridge-${{ github.sha }}
           path: dist/*.deb
+          retention-days: 14
           if-no-files-found: error

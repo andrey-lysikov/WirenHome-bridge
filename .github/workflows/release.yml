@@ -154,8 +154,8 @@ jobs:
             fi
           done < <(gpg --list-secret-keys --with-colons)
 
-          git clone --branch gh-pages "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY.git" site \
-            || { git init -b gh-pages site && git -C site remote add origin "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY.git"; }
+          git clone --branch repo "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY.git" site \
+            || { git init -b repo site && git -C site remote add origin "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY.git"; }
           cd site
           mkdir -p pool/main dists/stable/main/binary-arm64
           cp ../dist/*.deb pool/main/
@@ -176,13 +176,13 @@ jobs:
           gpg --batch --yes --default-key "$KEY" --clearsign -o dists/stable/InRelease dists/stable/Release
           gpg --batch --yes --default-key "$KEY" -abs -o dists/stable/Release.gpg dists/stable/Release
           cp ../source/packaging/wirenhome-bridge.gpg wirenhome-bridge.gpg
-          touch .nojekyll
+          rm -f .nojekyll
 
           git add -A
           if ! git diff --cached --quiet; then
             git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" \
               commit -q -m "wirenhome-bridge ${{ needs.check.outputs.tag }}"
-            git push -q origin gh-pages
+            git push -q origin repo
           fi
 
       - name: Publish the release
