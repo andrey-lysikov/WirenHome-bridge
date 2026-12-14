@@ -3,12 +3,9 @@
 #  SPDX-License-Identifier: Apache-2.0
 set -e
 
-# Remove the legacy confed page; package-owned gate and web files are removed by dpkg.
+# The settings page is generated at runtime; drop it with the package so it leaves the web UI.
 if [ "$1" = "remove" ] || [ "$1" = "purge" ]; then
     rm -f /var/lib/wb-mqtt-confed/schemas/wirenhome-bridge.schema.json
-    if command -v wb-homeui-gates >/dev/null 2>&1; then
-        wb-homeui-gates apply >/dev/null 2>&1 || true
-    fi
 fi
 if [ "$1" = "purge" ]; then
     rm -f /etc/wirenhome-bridge.conf

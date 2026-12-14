@@ -37,15 +37,7 @@ let package = Package(
             ]
         ),
         .target(name: "Discovery", dependencies: ["Common"]),
-        .target(
-            name: "Bridge",
-            dependencies: [
-                "Common", "WBKit", "HAPKit", "Discovery",
-                .product(name: "NIOCore", package: "swift-nio"),
-                .product(name: "NIOHTTP1", package: "swift-nio"),
-                .product(name: "NIOPosix", package: "swift-nio")
-            ]
-        ),
+        .target(name: "Bridge", dependencies: ["Common", "WBKit", "HAPKit", "Discovery"]),
         .executableTarget(name: "WirenHome", dependencies: ["Bridge", "Common"]),
         .testTarget(
             name: "WBKitTests",
@@ -53,10 +45,7 @@ let package = Package(
         ),
         .testTarget(name: "HAPKitTests", dependencies: ["HAPKit", .product(name: "Crypto", package: "swift-crypto")]),
         .testTarget(name: "DiscoveryTests", dependencies: ["Discovery"]),
-        .testTarget(
-            name: "BridgeTests",
-            dependencies: ["Bridge", "WBKit", "HAPKit", .product(name: "NIOHTTP1", package: "swift-nio")]
-        ),
+        .testTarget(name: "BridgeTests", dependencies: ["Bridge", "WBKit", "HAPKit"]),
         .testTarget(name: "WirenHomeTests", dependencies: ["WirenHome", "Common"])
     ]
 )

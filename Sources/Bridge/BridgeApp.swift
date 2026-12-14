@@ -27,13 +27,15 @@ public actor BridgeApp {
     private var paired = false
     private var stopped = false
 
-    // Settings page: the file content last applied and the MQTT part it started with.
+    // Settings page: the file content last applied, the MQTT part it started with, the schema last written.
     private var appliedSettings: Data?
     private var startupMQTT: SettingsFile.MQTT?
+    private var writtenSchema: Data?
     private var qrCache: (uri: String, svg: String?)?
     // checkSettings is called by the poll and after dashboards load; one run at a time, a call meanwhile repeats it.
     private var checkingSettings = false
     private var settingsRecheck = false
+    private var schemaWrite: Task<Void, Never>?
 
     // HomeKit side: current accessory mapping and the values last reported to controllers.
     private var bridgeAccessory = HAPAccessory(aid: 1, services: [])
@@ -84,12 +86,14 @@ public actor BridgeApp {
 
     func setPaired(_ paired: Bool) async {
         self.paired = paired
+        await publishPage()
     }
 
     public func handle(_ event: MQTTEvent) async {
         switch event {
         case .connected:
             connected = true
+            await publishPage()
         case .disconnected:
             connected = false
         case .message(let message):
@@ -124,10 +128,12 @@ public actor BridgeApp {
         Log.info("Dashboards loaded: \(fetched.dashboards.count) dashboards, \(fetched.widgets.count) widgets")
         await remap()
         await checkSettings()
+        await publishPage()
     }
 
     public func stop() async {
         stopped = true
+        await publishPage()
     }
 
     // Reads the settings file saved by the form; returns true when the MQTT settings changed and a restart is due.
@@ -201,13 +207,14 @@ public actor BridgeApp {
         }
         save()
         await remap()
+        await publishPage()
         return false
     }
 
     private func apply(_ dashboards: [String: SettingsFile.Dashboard]) {
         state.dashboards = Set(dashboards.filter(\.value.enabled).keys)
         // A widget shown on several dashboards takes its role from the first one, as listed on the form.
-        let owners = config.map { SettingsPage.owners(in: $0).map(\.0.id) } ?? []
+        let owners = config.map { SettingsSchema.owners(in: $0).map(\.0.id) } ?? []
         let order = owners + dashboards.keys.sorted().filter { !owners.contains($0) }
         var roles: [String: AccessoryRole] = [:]
         for dashboard in order.reversed() {
@@ -239,7 +246,7 @@ public actor BridgeApp {
         }
     }
 
-    func webSettings() async -> Data {
+    private func publishPage() async {
         let uri = HAPSetupPayload.uri(setupCode: state.pinCode, setupID: state.setupID)
         if qrCache?.uri != uri {
             qrCache = (uri, await qr.svg(for: uri))
@@ -248,19 +255,17 @@ public actor BridgeApp {
             status: status, accessories: max(0, (mapping?.accessories.count ?? 1) - 1), issues: mapping?.issues ?? [],
             version: version, pinCode: state.pinCode, setupURI: uri, qrSVG: qrCache?.svg
         )
-        return SettingsPage.build(info: info, config: config, state: state, mqtt: startupMQTT ?? SettingsFile.MQTT())
-    }
-
-    func saveWebSettings(_ data: Data) async -> Bool {
-        guard let file = try? JSONDecoder().decode(SettingsFile.self, from: data),
-              (1...65535).contains(file.mqtt.port),
-              file.dashboards?.values.allSatisfy({ dashboard in
-                  dashboard.roles.values.allSatisfy { AccessoryRole(code: $0) != nil }
-              }) ?? true
-        else { return false }
-        await page.writeSettings(file.encoded())
-        await checkSettings()
-        return true
+        let schema = SettingsSchema.build(info: info, config: config, configPath: configPath)
+        guard schema != writtenSchema else { return }
+        writtenSchema = schema
+        // Writes queue up in build order, so an older schema never lands after a newer one.
+        let previous = schemaWrite
+        let write = Task { [page] in
+            await previous?.value
+            await page.writeSchema(schema)
+        }
+        schemaWrite = write
+        await write.value
     }
 
     private var status: BridgeStatus {
@@ -476,7 +481,8 @@ public actor BridgeApp {
             let before = knownKinds[cell]
             if kind(of: cell) != before {
                 await remap()
-                    } else {
+                await publishPage()
+            } else {
                 await valuesChanged([cell], except: nil)
             }
         }

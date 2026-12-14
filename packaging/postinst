@@ -7,8 +7,4 @@ if [ "$1" = "configure" ]; then
     systemctl daemon-reload
     systemctl enable wirenhome-bridge.service
     systemctl restart wirenhome-bridge.service
-    rm -f /var/lib/wb-mqtt-confed/schemas/wirenhome-bridge.schema.json
-    if ! wb-homeui-gates apply; then
-        echo "warning: cannot apply the WirenHome service gate" >&2
-    fi
 fi

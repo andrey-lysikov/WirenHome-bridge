@@ -8,9 +8,7 @@
           "ru": "Мост Apple HomeKit",
           "en": "Apple HomeKit bridge"
         },
-        "url": "/wirenhome-bridge.html",
-        "isExternal": true,
-        "openInNewTab": true,
+        "url": "/settings/configs/~2Fvar~2Flib~2Fwb-mqtt-confed~2Fschemas~2Fwirenhome-bridge.schema.json",
         "requiredRole": "admin"
       }
     ]

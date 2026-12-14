@@ -9,7 +9,7 @@ Apple Home bridge for Wiren Board controllers.
 
 ## Features
 
-- Lives inside the Wiren Board web UI: **Integrations** → **Apple HomeKit bridge**. The language and color scheme follow the web UI settings.
+- Lives inside the Wiren Board web UI: **Integrations** → **Apple HomeKit bridge** (also available under **Settings** → **Configuration files**). The language and color scheme follow the web UI settings.
 - You choose which dashboards go to Apple Home; every widget becomes one accessory
 - Widget roles: Auto, Light, Outlet, Fan, Thermostat, Blinds, Valve, Leak, Motion, Contact, Gate, Leak control and Info (read-only)
 - Save data in /mnt/data/wirenhome-bridge
