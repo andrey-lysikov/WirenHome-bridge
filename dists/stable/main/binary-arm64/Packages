@@ -46,3 +46,19 @@ SHA512: 0f3a1544bdb7f1640e9fa3b409512638274c0774656fed89cab082322afe3c144e731006
 Description: Wiren Board to Apple Home bridge
  Publishes Wiren Board dashboards as HomeKit accessories.
 
+Package: wirenhome-bridge
+Architecture: arm64
+Version: 0.4
+Priority: optional
+Section: misc
+Maintainer: Andrey Lysikov
+Depends: libc6 (>= 2.35), libgcc-s1 (>= 3.3), libstdc++6 (>= 11), libavahi-compat-libdnssd1, avahi-daemon, qrencode, wb-homeui-backend (>= 2.241.0)
+Filename: pool/main/wirenhome-bridge_0.4_arm64.deb
+Size: 5162120
+MD5sum: 773b99c7ab13c2086222a62a964b2b50
+SHA1: c32bd985b6a67d24e4dc3011c2b7ab121a69b532
+SHA256: 75c7274e076228cbc13608fa339e4407d4959c1d57c07e394a14891ed2755fac
+SHA512: 09a51db2e456628f200e068f108023f5201604b15f297c5b1b5d752884665325ee1178173fd1d828af7221dc2c372c1adb70dc1c513b96a450ef88e43a8e9324
+Description: Wiren Board to Apple Home bridge
+ Publishes Wiren Board dashboards as HomeKit accessories.
+

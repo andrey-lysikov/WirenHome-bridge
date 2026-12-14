@@ -1,23 +1,23 @@
 Architectures: arm64
 Codename: stable
 Components: main
-Date: Mon, 14 Dec 2026 14:52:19 +0000
+Date: Mon, 14 Dec 2026 15:21:57 +0000
 Label: WirenHome
 Origin: WirenHome
 Suite: stable
 MD5Sum:
- 6b55d828487b7c8e78ca7ce83591f175             1452 Release
- 1e4fd3ef4fed33533b5f8daf854c7731             2141 main/binary-arm64/Packages
- 42040405e9e8b989ef758bb52e966090              903 main/binary-arm64/Packages.gz
+ 74d05f35753a83cff090b7335f46cef9             1452 Release
+ febecb3784862550f19c563874feb3c2             2876 main/binary-arm64/Packages
+ cf7d8b0942cc80f5d1e3b735c9a2995d             1088 main/binary-arm64/Packages.gz
 SHA1:
- feaa7fd3a50475872dfacb49ce44c8abdbd06610             1452 Release
- 0d4d1140f47007ccb5dd412dd1b35b5a5cb979b0             2141 main/binary-arm64/Packages
- 60ef0c497b2d6195e74761b5cab90a455d09b905              903 main/binary-arm64/Packages.gz
+ a509e0c1b35b4967052d11f31f0c96fedb401153             1452 Release
+ af806d3e6ab76bad3d661df8060b4c5fa704a9a4             2876 main/binary-arm64/Packages
+ bb3d6ade2116d9cfe8ed87ac4f778d6125530e7b             1088 main/binary-arm64/Packages.gz
 SHA256:
- cba1196f5f5585b1c7f0d35258f2c25e8e7d97102170195968d1fd05a00967a2             1452 Release
- 96e0f7039f46b0d11a8dd09d1934185c6d4ca73dca3fd4d60235e9d1b03ff798             2141 main/binary-arm64/Packages
- ef6b03254692d56b0e6de3b40b85f5a1961fc858508c2bd2eae83aea50f5c7d8              903 main/binary-arm64/Packages.gz
+ 11a32ed470787c37239626280e3b58837e49e0609edff4a48631f1baf0718f88             1452 Release
+ 03d22b83b18f20ac3acdaa6369b6717d4a9a71c75429a70b3a9fd8db72ce7bec             2876 main/binary-arm64/Packages
+ 100efd8b345df1c9abe123b6dfa638de6a8b3d24bf08c41b9a6dc70f3bee4c84             1088 main/binary-arm64/Packages.gz
 SHA512:
- 9f77cdf1eb86e0f3f20dc2c454c6e7f2e74d330616f481b65e2f65db654de953e8456292da3b9784eb927e96c38251e744c6b611bd6117b75d470054b24bdd2b             1452 Release
- a42b1d789ecbf8993ae02cc2b2150c2499d640574115b100ba6b391d7e8afb0af4c49ee9e4ee44712824a59498b0b7f807edbd48ffa0977ecb252c2e0cb76d49             2141 main/binary-arm64/Packages
- 1200594c8366c813e1b30d3eeded5c8f57794c2374f6001306c71909743aa299d87449868be1864b7e6d624501f5bc0fb820f66bd30396c77b64a1bb5a12b34f              903 main/binary-arm64/Packages.gz
+ f46ef8b2b06eb57be48e7986957f4488af55ad46d6431afc88c0aaf9f0b4495e504838f600f49ccb54848c3628e2fccc1f784aee8ae26c6b3877cc953b22840c             1452 Release
+ f59f3466061209c4ae8d14cd3ab474b4ecbacdc406a9a9a3d0bff3e5669648ef957b40dc4da9ab183761965fe1fbaefc2f5f10780b0209a01caba1d669b5ec1f             2876 main/binary-arm64/Packages
+ 821a9ef58c06258a505f130027f190b4fc1790376862f8353ad6d329a0741a895adb435d796d324fb88dfbe6d6b874e4f24c17a89c9823c1e7da325a4e3e1012             1088 main/binary-arm64/Packages.gz
