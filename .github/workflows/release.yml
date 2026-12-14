@@ -2,13 +2,11 @@ name: Release
 
 on:
   push:
-    branches: [main]
-    paths:
-      - Sources/WirenHome/Version.swift
-      - changelog.md
-  workflow_dispatch:
+    tags:
+      - "v*"
 
 permissions:
+  actions: read
   contents: write
 
 jobs:
@@ -16,122 +14,124 @@ jobs:
     runs-on: ubuntu-26.04
 
     outputs:
-      release: ${{ steps.check.outputs.release }}
-      version: ${{ steps.check.outputs.version }}
-      tag: ${{ steps.check.outputs.tag }}
-      notes: ${{ steps.check.outputs.notes }}
-      rebuild: ${{ steps.check.outputs.rebuild }}
+      run_id: ${{ steps.build.outputs.run_id }}
+      sha: ${{ steps.build.outputs.sha }}
+      tag: ${{ steps.release.outputs.tag }}
+      notes: ${{ steps.release.outputs.notes }}
 
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
-      - name: Decide whether this is a release
-        id: check
+      - name: Require the latest green Build for the tagged commit
+        id: build
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          VERSION="$(packaging/version.sh)"
-          echo "Version in the project: $VERSION"
+          set -euo pipefail
+          TAG_SHA="$(git rev-parse "${GITHUB_REF_NAME}^{}")"
+          ARTIFACT_NAME="wirenhome-bridge-${TAG_SHA}"
+          export ARTIFACT_NAME
+          RUN_ID="$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/build.yml/runs?head_sha=${TAG_SHA}&per_page=100" --jq '
+            [.workflow_runs[] | select(.status == "completed")]
+            | sort_by(.created_at)
+            | last
+            | if . == null then empty elif .conclusion == "success" then .id else empty end
+          ')"
+          if [ -z "$RUN_ID" ]; then
+            echo "The latest completed Build for ${TAG_SHA} is missing or not successful" >&2
+            exit 1
+          fi
+          ARTIFACT_ID="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${RUN_ID}/artifacts" --jq '
+            [.artifacts[] | select(.name == env.ARTIFACT_NAME and .expired == false)]
+            | first
+            | .id // empty
+          ')"
+          if [ -z "$ARTIFACT_ID" ]; then
+            echo "Build ${RUN_ID} has no usable artifact ${ARTIFACT_NAME}" >&2
+            exit 1
+          fi
+          echo "Using Build ${RUN_ID}, artifact ${ARTIFACT_NAME}"
+          echo "run_id=${RUN_ID}" >> "$GITHUB_OUTPUT"
+          echo "sha=${TAG_SHA}" >> "$GITHUB_OUTPUT"
 
-          TAGS=($(git tag --list 'v[0-9]*' --sort=-v:refname))
-          PREVIOUS="${TAGS[0]:-}"
-          echo "Newest tag: ${PREVIOUS:-(none)}"
-
-          NEWER=true
-          if [ -n "$PREVIOUS" ]; then
-            HIGHEST="$(printf '%s\n%s\n' "${PREVIOUS#v}" "$VERSION" | sort -V | tail -n 1)"
-            [ "$HIGHEST" = "$VERSION" ] && [ "${PREVIOUS#v}" != "$VERSION" ] || NEWER=false
+      - name: Validate the tag and release notes
+        id: release
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF_NAME}"
+          VERSION="${TAG#v}"
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+$ ]]; then
+            echo "The tag must be v<version>, for example v0.3" >&2
+            exit 1
+          fi
+          PROJECT_VERSION="$(packaging/version.sh)"
+          if [ "$PROJECT_VERSION" != "$VERSION" ]; then
+            echo "Tag ${TAG} does not match Version.swift (${PROJECT_VERSION})" >&2
+            exit 1
           fi
 
-          # A manual run on the released version rebuilds that release from the current commit.
-          REBUILD=false
-          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] && [ "$PREVIOUS" = "v$VERSION" ]; then
-            REBUILD=true
-            NEWER=true
-            PREVIOUS="${TAGS[1]:-}"
-            echo "Manual run on $VERSION: rebuilding the release"
-          fi
-
-          # The "## <version>" section of changelog.md without surrounding blank lines.
           SECTION=()
           FOUND=false
           while IFS= read -r LINE || [ -n "$LINE" ]; do
             if [[ $LINE =~ ^##[[:space:]] ]]; then
               $FOUND && break
               read -r -a WORDS <<< "$LINE"
-              [ "${#WORDS[@]}" -eq 2 ] && [ "${WORDS[1]}" = "$VERSION" ] && FOUND=true
+              [ "${#WORDS[@]}" = 2 ] && [ "${WORDS[1]}" = "$VERSION" ] && FOUND=true
               continue
             fi
             $FOUND && SECTION+=("$LINE")
           done < changelog.md
           FIRST=-1
           LAST=-1
-          for I in "${!SECTION[@]}"; do
-            if [[ ${SECTION[I]} =~ [^[:space:]] ]]; then
-              [ "$FIRST" -lt 0 ] && FIRST=$I
-              LAST=$I
+          for INDEX in "${!SECTION[@]}"; do
+            if [[ ${SECTION[$INDEX]} =~ [^[:space:]] ]]; then
+              [ "$FIRST" -ge 0 ] || FIRST="$INDEX"
+              LAST="$INDEX"
             fi
           done
+          if [ "$FIRST" -lt 0 ]; then
+            echo "changelog.md has no non-empty section for ${VERSION}" >&2
+            exit 1
+          fi
+
           NOTES=""
-          if [ "$FIRST" -ge 0 ]; then
-            printf -v NOTES '%s\n' "${SECTION[@]:FIRST:LAST-FIRST+1}"
-            NOTES="${NOTES%$'\n'}"
-          fi
+          for ((INDEX=FIRST; INDEX<=LAST; INDEX++)); do
+            printf -v NOTES '%s\n' "$NOTES" "${SECTION[$INDEX]}"
+          done
+          NOTES="${NOTES%$'\n'}"
 
-          DESCRIBED=false
-          [[ $NOTES =~ [^[:space:]] ]] && DESCRIBED=true
-          echo "Higher than the tag: $NEWER; described in changelog.md: $DESCRIBED"
-
-          if [ "$NEWER" != true ] || [ "$DESCRIBED" != true ]; then
-            if [ "$NEWER" != true ]; then
-              REASON="version $VERSION is not higher than $PREVIOUS"
-            else
-              REASON="changelog.md has no section for $VERSION"
-            fi
-            echo "No release: $REASON"
-            echo "release=false" >> "$GITHUB_OUTPUT"
-            printf '## No release\n\n%s\n' "$REASON" >> "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
-
-          TAG="v$VERSION"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          PREVIOUS="$(git tag --list 'v[0-9]*' --sort=-v:refname | grep -v -F -x "$TAG" | head -n 1 || true)"
           if [ -n "$PREVIOUS" ]; then
-            LINK="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/$PREVIOUS...$TAG"
+            CHANGES="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/compare/${PREVIOUS}...${TAG}"
           else
-            LINK="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/commits/$TAG"
+            CHANGES="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/commits/${TAG}"
           fi
-
           {
-            echo "release=true"
-            echo "rebuild=$REBUILD"
-            echo "version=$VERSION"
-            echo "tag=$TAG"
             echo "notes<<RELEASE_NOTES_EOF"
-            echo "$NOTES"
-            echo
-            echo "**Full list of changes:** $LINK"
+            printf '%s\n\n' "$NOTES"
+            echo "**Full list of changes:** ${CHANGES}"
             echo "RELEASE_NOTES_EOF"
           } >> "$GITHUB_OUTPUT"
 
-  build:
-    needs: check
-    if: needs.check.outputs.release == 'true'
-    uses: ./.github/workflows/build.yml
-    with:
-      strip: true
-
   release:
-    needs: [check, build]
+    needs: check
     runs-on: ubuntu-26.04
 
     steps:
-      - uses: actions/download-artifact@v7
+      - name: Download the verified package
+        uses: actions/download-artifact@v7
         with:
-          name: ${{ needs.build.outputs.artifact }}
+          name: wirenhome-bridge-${{ needs.check.outputs.sha }}
+          run-id: ${{ needs.check.outputs.run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
           path: dist
 
       - uses: actions/checkout@v7
         with:
+          ref: ${{ needs.check.outputs.tag }}
           path: source
 
       - name: Update the apt repository
@@ -143,7 +143,8 @@ jobs:
             echo "APT_SIGNING_KEY secret is not set" >&2
             exit 1
           fi
-          sudo apt-get update -qq && sudo apt-get install -y -qq apt-utils
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq apt-utils
           echo "$APT_SIGNING_KEY" | gpg --batch --import
           KEY=""
           while IFS=: read -r -a FIELDS; do
@@ -153,15 +154,12 @@ jobs:
             fi
           done < <(gpg --list-secret-keys --with-colons)
 
-          # gh-pages holds the repository; created on the first release.
           git clone --branch gh-pages "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY.git" site \
             || { git init -b gh-pages site && git -C site remote add origin "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY.git"; }
           cd site
           mkdir -p pool/main dists/stable/main/binary-arm64
           cp ../dist/*.deb pool/main/
-          # Keep the five newest packages so the Pages site stays small.
           ls -1 pool/main/*.deb | sort -V | head -n -5 | xargs -r rm -f
-          # Stable download link outside pool, so the index does not list it twice.
           cp ../dist/*.deb wirenhome-bridge_latest_arm64.deb
 
           apt-ftparchive packages pool > dists/stable/main/binary-arm64/Packages
@@ -183,7 +181,7 @@ jobs:
           git add -A
           if ! git diff --cached --quiet; then
             git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" \
-              commit -q -m "wirenhome-bridge ${{ needs.check.outputs.version }}"
+              commit -q -m "wirenhome-bridge ${{ needs.check.outputs.tag }}"
             git push -q origin gh-pages
           fi
 
@@ -195,16 +193,8 @@ jobs:
         run: |
           set -euo pipefail
           printf '%s\n' "$NOTES" > release-notes.md
-          if [ "${{ needs.check.outputs.rebuild }}" = "true" ]; then
-            # Same version rebuilt: the tag follows the current commit, the package and notes are replaced.
-            git -C source tag -f "$TAG" "$GITHUB_SHA"
-            git -C source push -f origin "refs/tags/$TAG"
-            gh release upload "$TAG" dist/*.deb --repo "$GITHUB_REPOSITORY" --clobber
-            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --notes-file release-notes.md
-          else
-            gh release create "$TAG" dist/*.deb \
-              --repo "$GITHUB_REPOSITORY" \
-              --title "$TAG" \
-              --notes-file release-notes.md \
-              --target "$GITHUB_SHA"
-          fi
+          gh release create "$TAG" dist/*.deb \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "$TAG" \
+            --notes-file release-notes.md \
+            --verify-tag

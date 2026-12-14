@@ -1,0 +1,18 @@
+[
+  {
+    "id": "integrations",
+    "children": [
+      {
+        "id": "wirenhome-bridge",
+        "title": {
+          "ru": "Мост Apple HomeKit",
+          "en": "Apple HomeKit bridge"
+        },
+        "url": "/wirenhome-bridge.html",
+        "isExternal": true,
+        "openInNewTab": true,
+        "requiredRole": "admin"
+      }
+    ]
+  }
+]

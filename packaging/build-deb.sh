@@ -15,11 +15,16 @@ ROOT="$(mktemp -d)/wirenhome-bridge"
 
 install -D -m 0755 "$BINARY" "$ROOT/usr/bin/wirenhome-bridge"
 install -D -m 0644 "$HERE/wirenhome-bridge.service" "$ROOT/lib/systemd/system/wirenhome-bridge.service"
+install -D -m 0644 "$HERE/wirenhome-bridge.gate.json" "$ROOT/usr/share/wb-mqtt-homeui/gates.d/wirenhome-bridge.json"
+install -D -m 0644 "$HERE/wirenhome-bridge.menu.json" "$ROOT/usr/share/wb-mqtt-homeui/custom-menu/wirenhome-bridge.json"
+install -D -m 0644 "$HERE/wirenhome-bridge.nginx.conf" "$ROOT/usr/share/wb-mqtt-homeui/nginx/includes/wirenhome-bridge.conf"
+install -D -m 0644 "$HERE/wirenhome-bridge.html" "$ROOT/var/www/wirenhome-bridge.html"
+install -D -m 0644 "$HERE/wirenhome-bridge.js" "$ROOT/var/www/wirenhome-bridge.js"
 install -D -m 0644 "$HERE/../LICENSE" "$ROOT/usr/share/doc/wirenhome-bridge/copyright"
 for script in postinst prerm postrm; do
     install -D -m 0755 "$HERE/$script" "$ROOT/DEBIAN/$script"
 done
-# /etc/wirenhome-bridge.conf and the confed schema are written by the bridge itself (settings page in the web UI).
+# /etc/wirenhome-bridge.conf is written by the bridge itself.
 
 # Updates come from the project's signed apt repository once its public key is in the tree.
 if [ -f "$HERE/wirenhome-bridge.gpg" ]; then
@@ -43,7 +48,7 @@ Architecture: $ARCH
 Maintainer: Andrey Lysikov
 Section: misc
 Priority: optional
-Depends: $LIBDEPS, libavahi-compat-libdnssd1, avahi-daemon, qrencode
+Depends: $LIBDEPS, libavahi-compat-libdnssd1, avahi-daemon, qrencode, wb-homeui-backend (>= 2.241.0)
 Description: Wiren Board to Apple Home bridge
  Publishes Wiren Board dashboards as HomeKit accessories.
 EOF

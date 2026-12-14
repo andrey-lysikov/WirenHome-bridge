@@ -16,6 +16,7 @@ public final class BridgeRunner: Sendable {
     private let connection: MQTTConnection
     private let app: BridgeApp
     private let homeKit: HomeKitService
+    private let settingsServer: SettingsWebServer
     private let bridge: HAPAccessory
 
     static var clientID: String {
@@ -44,6 +45,7 @@ public final class BridgeRunner: Sendable {
             publisher: connection, source: dashboards, store: store, state: state, version: version,
             page: FileSettingsPage(settingsPath: settings.configPath), configPath: settings.configPath
         )
+        settingsServer = SettingsWebServer(handler: app)
 
         let storage = FileHAPStorage(url: store.directory.appendingPathComponent("homekit.json"))
         // Created here so the bridge name is known before the controller starts.
@@ -78,6 +80,15 @@ public final class BridgeRunner: Sendable {
                 // HomeKit starts only with a real accessory list, never an empty placeholder.
                 await self.app.waitUntilReady()
                 await self.homeKit.run()
+            }
+            group.addTask {
+                do {
+                    try await self.settingsServer.run()
+                } catch {
+                    Log.error("Settings web server failed: \(error)")
+                    await self.stop()
+                    Terminate.now(1)
+                }
             }
             group.addTask {
                 await self.connection.run()

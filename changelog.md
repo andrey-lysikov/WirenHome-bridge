@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3
+
+* Settings moved to Integrations, with the Wiren Board language and color scheme
+* Releases are published from version tags using the latest successful Build artifact
+
 ## 0.2
 
 * New widget role Leak control for water leak kits such as WB-MWAC

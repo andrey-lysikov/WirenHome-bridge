@@ -2,6 +2,6 @@
 //  SPDX-License-Identifier: Apache-2.0
 
 enum AppVersion {
-    // Two numbers only; CI releases when it grows and changelog.md has a matching section.
-    static let current = "0.2"
+    // Two numbers only; releases use a matching v<version> tag and changelog section.
+    static let current = "0.3"
 }

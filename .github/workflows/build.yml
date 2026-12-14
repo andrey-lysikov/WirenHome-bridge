@@ -2,16 +2,6 @@ name: Build
 
 on:
   workflow_dispatch:
-  workflow_call:
-    inputs:
-      strip:
-        description: Strip debug info from the binary (release packages)
-        type: boolean
-        default: false
-    outputs:
-      artifact:
-        description: Name of the uploaded artifact with the .deb
-        value: ${{ jobs.build.outputs.artifact }}
 
 jobs:
   build:
@@ -21,9 +11,6 @@ jobs:
     defaults:
       run:
         shell: bash
-
-    outputs:
-      artifact: wirenhome-bridge-${{ github.sha }}
 
     steps:
       - uses: actions/checkout@v7
@@ -49,9 +36,7 @@ jobs:
         run: |
           VERSION="$(packaging/version.sh)"
           BINARY="$(swift build -c release --build-system native --static-swift-stdlib --show-bin-path)/wirenhome-bridge"
-          if [ "${{ inputs.strip }}" = "true" ]; then
-            strip --strip-unneeded "$BINARY"
-          fi
+          strip --strip-unneeded "$BINARY"
           ls -l "$BINARY"
           packaging/build-deb.sh "$VERSION" "$BINARY" dist
           dpkg-deb --info dist/*.deb

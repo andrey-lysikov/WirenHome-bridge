@@ -9,7 +9,7 @@ Apple Home bridge for Wiren Board controllers.
 
 ## Features
 
-- Lives inside the Wiren Board web UI: **Settings** → **Configuration files** → **Apple HomeKit bridge**
+- Lives inside the Wiren Board web UI: **Integrations** → **Apple HomeKit bridge**. The language and color scheme follow the web UI settings.
 - You choose which dashboards go to Apple Home; every widget becomes one accessory
 - Widget roles: Auto, Light, Outlet, Fan, Thermostat, Blinds, Valve, Leak, Motion, Contact, Gate, Leak control and Info (read-only)
 - Save data in /mnt/data/wirenhome-bridge
@@ -38,7 +38,7 @@ To update, run `apt update && apt upgrade`
 
 ## Setup
 
-1. Open the Wiren Board web UI → **Settings** → **Configuration files** → **Apple HomeKit bridge**.
+1. Open the Wiren Board web UI → **Integrations** → **Apple HomeKit bridge**.
 2. Tick the dashboards you want in Apple Home, pick a role for every widget (Auto fits most sensors and switches) and press **Save**.
 3. Scan the QR code on the page with the iPhone camera, or in the Home app tap **+** → **Add Accessory** → **More options…** → **WirenHome XXXX** and enter the setup code.
 

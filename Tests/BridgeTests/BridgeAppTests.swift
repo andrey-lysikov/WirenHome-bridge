@@ -54,14 +54,8 @@ actor FakeHomeKit: HomeKitControl {
     }
 }
 
-// The confed side: the generated schema and the settings file the form saves.
 actor FakePage: SettingsPageStore {
-    private(set) var schema: Data?
     var settings: Data?
-
-    func writeSchema(_ data: Data) async {
-        schema = data
-    }
 
     func readSettings() async -> Data? {
         settings
@@ -73,12 +67,6 @@ actor FakePage: SettingsPageStore {
 
     func save(_ json: String) {
         settings = Data(json.utf8)
-    }
-
-    // Text of a description or title key in one language, as the form shows it.
-    func text(_ key: String, _ language: String) throws -> String? {
-        let translations = try json(schema)["translations"] as? [String: [String: String]]
-        return translations?[language]?[key]
     }
 }
 
@@ -103,20 +91,23 @@ struct Harness {
         app = BridgeApp(publisher: broker, source: webUI, store: store, state: state, version: "0.1", page: page, qr: FakeQR())
     }
 
-    // Sections of the form keyed by dashboard id.
-    func dashboards() async throws -> [String: Any] {
-        let properties = try json(await page.schema)["properties"] as? [String: Any] ?? [:]
-        var result: [String: Any] = [:]
-        for (key, value) in properties where key.hasPrefix("panel_") {
-            result[String(key.dropFirst("panel_".count))] = value
-        }
-        return result
+    func model() async throws -> [String: Any] {
+        try json(await app.webSettings())
     }
 
-    func roles(_ dashboard: String) async throws -> [String: Any] {
-        let entry = try await dashboards()[dashboard] as? [String: Any]
-        let roles = (entry?["properties"] as? [String: Any])?["roles"] as? [String: Any]
-        return roles?["properties"] as? [String: Any] ?? [:]
+    func info() async throws -> [String: Any] {
+        try #require(try await model()["info"] as? [String: Any])
+    }
+
+    func dashboards() async throws -> [String: [String: Any]] {
+        let entries = try await model()["dashboards"] as? [[String: Any]] ?? []
+        return Dictionary(uniqueKeysWithValues: entries.map { ($0["id"] as! String, $0) })
+    }
+
+    func roles(_ dashboard: String) async throws -> [String: [String: Any]] {
+        let entry = try await dashboards()[dashboard]
+        let widgets = entry?["widgets"] as? [[String: Any]] ?? []
+        return Dictionary(uniqueKeysWithValues: widgets.map { ($0["id"] as! String, $0) })
     }
 }
 
@@ -126,24 +117,16 @@ struct Harness {
     let h = Harness(state: state)
     await h.app.handle(.connected)
 
-    let schema = try json(await h.page.schema)
-    #expect(schema["title"] as? String == "Apple HomeKit bridge")
-    #expect(schema["format"] as? String == "categories")
-    #expect(schema["strictProps"] as? Bool == true)
-    #expect(schema["required"] as? [String] == ["advanced", "pairing"])
-    let sections = try #require(schema["properties"] as? [String: [String: Any]])
-    #expect((sections["advanced"]?["properties"] as? [String: [String: Any]])?["mqtt"]?["required"] as? [String] == ["host", "password", "port", "username"])
-    #expect(sections["pairing"]?["propertyOrder"] as? Int == 1)
-    #expect(sections["advanced"]?["propertyOrder"] as? Int == 100_000)
-    #expect((sections["pairing"]?["properties"] as? [String: Any])?["reset"] != nil)
-    #expect((schema["configFile"] as? [String: Any])?["validate"] as? Bool == false)
-    let info = try #require(try await h.page.text("pairing-info", "ru"))
-    #expect(info.contains("Загрузка"))
-    #expect(info.contains("031-45-154"))
+    let model = try await h.model()
+    let info = try #require(model["info"] as? [String: Any])
+    #expect((info["status"] as? [String: String])?["ru"] == "Загрузка")
+    #expect(info["pinCode"] as? String == "031-45-154")
+    #expect(info["version"] as? String == "0.1")
+    #expect((model["dashboards"] as? [[String: Any]])?.isEmpty == true)
+    #expect((model["roles"] as? [[String: Any]])?.count == AccessoryRole.allCases.count)
     let uri = HAPSetupPayload.uri(setupCode: "031-45-154", setupID: "WB12")
-    #expect(info.contains("<svg data-text=\"\(uri)\"></svg>"))
-    #expect(try await h.page.text("pairing-info", "en")?.contains("Version") == false)
-    #expect(try await h.page.text("pairing-info", "en")?.contains("App version:</b> 0.1") == true)
+    #expect(info["setupURI"] as? String == uri)
+    #expect(info["qrSVG"] as? String == "<svg data-text=\"\(uri)\"></svg>")
 }
 
 @Test func listsDashboardsWithTheirWidgetRoles() async throws {
@@ -155,14 +138,18 @@ struct Harness {
     #expect(try await Set(h.dashboards().keys) == ["kitchen", "hall"])
     #expect(try await Set(h.roles("kitchen").keys) == ["light", "sensor"])
     #expect(try await Set(h.roles("hall").keys) == ["door"])
-    let kitchen = try #require(try await h.dashboards()["kitchen"] as? [String: Any])
-    #expect(kitchen["required"] as? [String] == ["enabled", "roles"])
-    let light = try #require(try await h.roles("kitchen")["light"] as? [String: Any])
-    #expect(light["title"] as? String == "Свет")
-    #expect(light["description"] as? String == "warning-light")
-    #expect(try await h.page.text("warning-light", "ru") == "⚠ нет устройства wb-mdm3_223/K1; нет ячеек для HomeKit")
-    #expect(try await h.page.text("Thermostat", "ru") == "Термостат")
-    #expect(try await h.page.text("pairing-info", "ru")?.contains("Ожидание сопряжения") == true)
+    let kitchen = try #require(try await h.dashboards()["kitchen"])
+    #expect(kitchen["enabled"] as? Bool == true)
+    let light = try #require(try await h.roles("kitchen")["light"])
+    #expect(light["name"] as? String == "Свет")
+    #expect(light["role"] as? Int == AccessoryRole.auto.code)
+    let issues = try #require(light["issues"] as? [[String: [String: String]]])
+    #expect(issues[0]["title"]?["ru"] == "нет устройства wb-mdm3_223/K1")
+    #expect(issues[1]["title"]?["ru"] == "нет ячеек для HomeKit")
+    let roles = try #require(try await h.model()["roles"] as? [[String: Any]])
+    let thermostat = try #require(roles.first { ($0["title"] as? [String: String])?["en"] == "Thermostat" })
+    #expect((thermostat["title"] as? [String: String])?["ru"] == "Термостат")
+    #expect((try await h.info()["status"] as? [String: String])?["ru"] == "Ожидание сопряжения")
 }
 
 @Test func movesOldChoicesIntoTheSettingsFile() async throws {
@@ -223,7 +210,7 @@ struct Harness {
     #expect(await homeKit.resets.map(\.setupID) == [state.setupID])
     #expect(state.setupID != setupID || state.pinCode != "031-45-154")
     #expect((try json(await h.page.settings)["pairing"] as? [String: Any])?["reset"] as? Bool == false)
-    #expect(try await h.page.text("pairing-info", "ru")?.contains(state.pinCode) == true)
+    #expect(try await h.info()["pinCode"] as? String == state.pinCode)
 }
 
 @Test func restartsWhenTheBrokerSettingsChange() async {
@@ -274,12 +261,12 @@ struct Harness {
     await h.app.attach(FakeHomeKit(), paired: false, bridge: HAPAccessory(aid: 1, services: []))
     await h.app.handle(.connected)
     await h.app.refreshDashboards()
-    #expect(try await h.page.text("pairing-info", "en")?.contains("Waiting for pairing") == true)
+    #expect((try await h.info()["status"] as? [String: String])?["en"] == "Waiting for pairing")
 
     await h.app.setPaired(true)
-    #expect(try await h.page.text("pairing-info", "en")?.contains("Running") == true)
+    #expect((try await h.info()["status"] as? [String: String])?["en"] == "Running")
     await h.app.stop()
-    #expect(try await h.page.text("pairing-info", "ru")?.contains("Остановлен") == true)
+    #expect((try await h.info()["status"] as? [String: String])?["ru"] == "Остановлен")
 }
 
 struct LiveHarness {
@@ -309,7 +296,7 @@ struct LiveHarness {
 
 @Test func homeKitWriteBecomesWBCommandAndEventForOthers() async throws {
     let live = await LiveHarness()
-    #expect(try await live.h.page.text("pairing-info", "en")?.contains("Accessories:</b> 3") == true)
+    #expect(try await live.h.info()["accessories"] as? Int == 3)
     let on = await live.id(2, HAPType.Characteristic.on)
     let origin = HAPConnectionID(value: 7)
 
@@ -398,7 +385,9 @@ struct LiveHarness {
 
 @Test func translatesWarningsNextToTheRole() async throws {
     let live = await LiveHarness(roles: ["widget14": .thermostat])
-    #expect(try await live.h.page.text("pairing-info", "ru")?.contains("Предупреждений:</b> 1") == true)
-    #expect(try await live.h.page.text("warning-widget14", "ru") == "⚠ Термостат: нужен датчик температуры, показан как «Авто»")
-    #expect(try await live.h.page.text("warning-widget14", "en") == "⚠ Thermostat: needs a temperature sensor, shown as Auto")
+    #expect(try await live.h.info()["warnings"] as? Int == 1)
+    let widget = try #require(try await live.h.roles("home")["widget14"])
+    let issues = try #require(widget["issues"] as? [[String: [String: String]]])
+    #expect(issues[0]["title"]?["ru"] == "Термостат: нужен датчик температуры, показан как «Авто»")
+    #expect(issues[0]["title"]?["en"] == "Thermostat: needs a temperature sensor, shown as Auto")
 }
