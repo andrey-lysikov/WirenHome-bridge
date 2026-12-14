@@ -4,39 +4,39 @@ Hash: SHA512
 Architectures: arm64
 Codename: stable
 Components: main
-Date: Sun, 04 Oct 2026 08:18:30 +0000
+Date: Mon, 14 Dec 2026 14:52:19 +0000
 Label: WirenHome
 Origin: WirenHome
 Suite: stable
 MD5Sum:
- 5e4d39b5c4752cd431c0cfc98135d00a             1452 Release
- ba1c20d5e0de32caedea40dca8effdd2             1406 main/binary-arm64/Packages
- ba34412af2b926a469be0bd3d40cddf8              699 main/binary-arm64/Packages.gz
+ 6b55d828487b7c8e78ca7ce83591f175             1452 Release
+ 1e4fd3ef4fed33533b5f8daf854c7731             2141 main/binary-arm64/Packages
+ 42040405e9e8b989ef758bb52e966090              903 main/binary-arm64/Packages.gz
 SHA1:
- 70237fe38c4b8725459b8e222e49c7489a5cba31             1452 Release
- 72b10b0b2d28ae0a41fb08156633131a5a04aa17             1406 main/binary-arm64/Packages
- 78103d451d88d97ca313080735c8d840ef0ebae7              699 main/binary-arm64/Packages.gz
+ feaa7fd3a50475872dfacb49ce44c8abdbd06610             1452 Release
+ 0d4d1140f47007ccb5dd412dd1b35b5a5cb979b0             2141 main/binary-arm64/Packages
+ 60ef0c497b2d6195e74761b5cab90a455d09b905              903 main/binary-arm64/Packages.gz
 SHA256:
- 678f339f6056cf419965f6850f797561f6aa17cbbf1265c96334cb10a70327eb             1452 Release
- 00a09005831830eacad38bb8b464e013bda794c821e599179c96dcb78f34df78             1406 main/binary-arm64/Packages
- 62a251a5e9227a776fcaf0924475463b47bfd18f7384212f5fd622e1bedc369b              699 main/binary-arm64/Packages.gz
+ cba1196f5f5585b1c7f0d35258f2c25e8e7d97102170195968d1fd05a00967a2             1452 Release
+ 96e0f7039f46b0d11a8dd09d1934185c6d4ca73dca3fd4d60235e9d1b03ff798             2141 main/binary-arm64/Packages
+ ef6b03254692d56b0e6de3b40b85f5a1961fc858508c2bd2eae83aea50f5c7d8              903 main/binary-arm64/Packages.gz
 SHA512:
- 33f826611f9b4b14767fcd086c5e95ac27cf0b837b7528448ff4ba7b282362abc4fef1256679bed5e7e46dc4c4d8c727289d92d70c79d4cb75c40a15aa0aa725             1452 Release
- 74d46a78d3aba2d3dfa81e398d82b6a582d198ececd4f16752e5c9fedf753f515a4d425d671ca3aa4a123cfca181aa34fb23c13923b85c95871137ebe1f0bbad             1406 main/binary-arm64/Packages
- 62cd54e66a64a1dd56073afc6a1f27c2aac8eb087192cb2ad3802756cfed74434c9d18ce9a94ac21f825220463b18069e9d5792d5733276783a0b952e52dd377              699 main/binary-arm64/Packages.gz
+ 9f77cdf1eb86e0f3f20dc2c454c6e7f2e74d330616f481b65e2f65db654de953e8456292da3b9784eb927e96c38251e744c6b611bd6117b75d470054b24bdd2b             1452 Release
+ a42b1d789ecbf8993ae02cc2b2150c2499d640574115b100ba6b391d7e8afb0af4c49ee9e4ee44712824a59498b0b7f807edbd48ffa0977ecb252c2e0cb76d49             2141 main/binary-arm64/Packages
+ 1200594c8366c813e1b30d3eeded5c8f57794c2374f6001306c71909743aa299d87449868be1864b7e6d624501f5bc0fb820f66bd30396c77b64a1bb5a12b34f              903 main/binary-arm64/Packages.gz
 -----BEGIN PGP SIGNATURE-----
 
-iQIzBAEBCgAdFiEEOs7mfmOoTH7rt29YpHHKHBYqleEFAmrCC9YACgkQpHHKHBYq
-leGyPBAAmE2i9mbE0jZF3VmztPNP7TQDpdlEkUxrim7CueTW0R5UhSIx3kmIPfXd
-Mc9kaMdk5XJLr2wLVpypJjudRGQmdcegUWa0i1uuubqp930Hh12GGPa6+U9NmK7U
-IAPaQrjTfMhviGI/I9pfyq4fPQ1sBKM1wTp5VcfMPra6IiE3WToS33ncqTjX1L3N
-m4iOuehu0dWPc2fosgTfTHmZabrkBqK2MzuFTgs/F/M5WcVZVr/9jBd8xFgGuTy3
-0BSv32oCCNKIDYlMUq1cyKLdN1BvhElindX9h2WaixWeRo+zkJPHvLir8TUT/xQz
-8CwDB9Gni5gC2ViElu815lxP8p+KGWgRNqRLa4HKjpeViIHRnASdiZaY6XrYL2eJ
-HY9uKPyZwLXRDWvRlNYSD4fNN1+D7rFa9SyyhyGVBD5QX5syJ39+76PkJ7pIjuMp
-03+UAHl7d9T99GvTZHNepe/HpL9VpLLTkYCoImBUtCUUYfo/7bwLGdUWO2ymSxLr
-IMJiCrDFOsAZaZUYao4vybPcfyRqyu2fe+SnGF4HYm4wX/9cVLPgWcavxPPPFsS2
-EVvL/cbDpxTd1kKMgo6lru2zkReogVPuMgglEfw5chNurktFpm6idxL+YE90TBOy
-P/oZEowK95ABGLkbFxneD5A+mjApsiWKM6GMKi5Mjou5KDPezEY=
-=vJXK
+iQIzBAEBCgAdFiEEOs7mfmOoTH7rt29YpHHKHBYqleEFAmsgAqMACgkQpHHKHBYq
+leHqfw/+K4NNDklUm9lfqwimX1TZk7lAcGIOGDkfwzr/LHzy9xjV7R05NNHMgIZy
+vDGA13ghLNYYYF6syzyCh7Zac69zVu9coPCOQxm4m1ShGdSxDP+Gh1iDKN7K1dWP
+QEYjy6n8Km4FoUlphL2UQfgJ2Ixmg2JRnZtwcG4D3JVZvGOkeYd8ek/FyqVZUIWj
+CC8BdDwR79kwSYoyT2IKjKhDo3GMU2kiQBdlnaMVSTPdwASizGvCdnzjtbrcJBIf
+umff+zcM6RhVltV2OWvcwWltrB19zVjg2bNzZbd3WhlWYHNv3eHV7SkxhbKfwoiS
+6d+G3c4rf99DBNWgxyS0J7/0RlR3hVYTB5g05kIF4rjeTfXZJHbEOAE34S7jgKOF
+W5Z6A27y2bNDqEA3jcm6lT7Fj7CioRnNa0QLHmGqfe6Szc4Pp03HcgudUj87KcYO
+4GKd3jQjBgI5Ht746jMi4XUs/WeOtcyLkk4GQUduHKcMa/jdwfzs2PWC0OzzY4t3
+sVrv2mOLdx8duqsW23Gj67lX2KEY/SMaPrdJQKUM83uJNcnP5LTGw+tua+FwCKH2
+/ZggKlLSA6nN/3AbY+CmlL5pxN5W5qyBSfsb6P7h9oGQCOYFEg16AE7D/0bw3RD/
+V9DJ4NkV5diQIZj4w+VXZCecrVjvAwbJt9WqTIogJnZub2R7Cro=
+=nZ5G
 -----END PGP SIGNATURE-----
