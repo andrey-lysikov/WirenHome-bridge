@@ -172,11 +172,43 @@ struct Harness {
 
     let file = try json(await h.page.settings)
     #expect((file["panel_kitchen"] as? [String: Any])?["enabled"] as? Bool == true)
-    #expect((file["panel_kitchen"] as? [String: Any])?["roles"] as? [String: Int] == ["light": AccessoryRole.light.code])
+    #expect((file["panel_kitchen"] as? [String: Any])?["roles"] as? [String: Int] == ["light": AccessoryRole.light.code, "sensor": AccessoryRole.auto.code])
     #expect((file["panel_hall"] as? [String: Any])?["enabled"] as? Bool == false)
     #expect((file["panel_hall"] as? [String: Any])?["roles"] as? [String: Int] == ["door": AccessoryRole.contact.code])
     #expect((file["pairing"] as? [String: Any])?["reset"] as? Bool == false)
     #expect(((file["advanced"] as? [String: Any])?["mqtt"] as? [String: Any])?["host"] as? String == "localhost")
+}
+
+@Test func completesRequiredFormDefaults() async throws {
+    let h = Harness()
+    await h.app.handle(.connected)
+    await h.app.refreshDashboards()
+    await h.page.save(#"{"pairing":{"reset":false},"panel_kitchen":{"enabled":true,"roles":{"light":1}},"panel_hall":{"enabled":false,"roles":{"door":9}},"advanced":{"mqtt":{"host":"localhost"}}}"#)
+
+    await h.app.checkSettings()
+    let file = try json(await h.page.settings)
+    #expect((file["panel_kitchen"] as? [String: Any])?["roles"] as? [String: Int] == ["light": AccessoryRole.light.code, "sensor": AccessoryRole.auto.code])
+    #expect((file["panel_hall"] as? [String: Any])?["roles"] as? [String: Int] == ["door": AccessoryRole.contact.code])
+    let mqtt = try #require((file["advanced"] as? [String: Any])?["mqtt"] as? [String: Any])
+    #expect(mqtt["port"] as? Int == 1883)
+    #expect(mqtt["username"] as? String == "")
+    #expect(mqtt["password"] as? String == "")
+
+    let completed = await h.page.settings
+    await h.app.checkSettings()
+    #expect(await h.page.settings == completed)
+}
+
+@Test func emptyDashboardMatchesItsSchema() async throws {
+    let h = Harness()
+    await h.webUI.set(WebUIConfig(dashboards: [.init(id: "empty", name: "Empty", widgets: [])], widgets: []))
+    await h.app.handle(.connected)
+    await h.app.refreshDashboards()
+
+    let file = try json(await h.page.settings)
+    #expect((file["panel_empty"] as? [String: Any])?["roles"] == nil)
+    let schema = try #require(try await h.dashboards()["empty"] as? [String: Any])
+    #expect((schema["properties"] as? [String: Any])?["roles"] == nil)
 }
 
 @Test func appliesTheSavedForm() async throws {

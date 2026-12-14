@@ -184,6 +184,13 @@ public actor BridgeApp {
                 }
             }
             apply(dashboards)
+            if let config {
+                let completed = SettingsFile.dashboards(from: state, config: config)
+                if completed != dashboards {
+                    file.dashboards = completed
+                    rewrite = true
+                }
+            }
         } else if let config {
             // A new or reset file (e.g. after a firmware reflash) gets the choices kept in state.json.
             file.dashboards = SettingsFile.dashboards(from: state, config: config)
@@ -194,8 +201,8 @@ public actor BridgeApp {
             rewrite = true
             await resetPairing()
         }
-        if rewrite {
-            let encoded = file.encoded()
+        let encoded = file.encoded()
+        if rewrite || encoded != data {
             await page.writeSettings(encoded)
             appliedSettings = encoded
         } else {

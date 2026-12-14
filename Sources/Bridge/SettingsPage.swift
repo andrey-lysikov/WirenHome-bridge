@@ -56,6 +56,18 @@ struct SettingsFile: Equatable, Codable {
             enabled = (try? c.decodeIfPresent(Bool.self, forKey: .enabled)) ?? false
             roles = (try? c.decodeIfPresent([String: Int].self, forKey: .roles)) ?? [:]
         }
+
+        enum CodingKeys: String, CodingKey {
+            case enabled, roles
+        }
+
+        func encode(to encoder: any Encoder) throws {
+            var c = encoder.container(keyedBy: CodingKeys.self)
+            try c.encode(enabled, forKey: .enabled)
+            if !roles.isEmpty {
+                try c.encode(roles, forKey: .roles)
+            }
+        }
     }
 
     var mqtt = MQTT()
@@ -127,7 +139,7 @@ struct SettingsFile: Equatable, Codable {
         var result: [String: Dashboard] = [:]
         for (dashboard, widgets) in SettingsSchema.owners(in: config) {
             var roles: [String: Int] = [:]
-            for widget in widgets where state.role(of: widget.id) != .auto {
+            for widget in widgets {
                 roles[widget.id] = state.role(of: widget.id).code
             }
             result[dashboard.id] = Dashboard(enabled: state.dashboards.contains(dashboard.id), roles: roles)
