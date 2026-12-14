@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4
+
+* Integrations opens the settings inside the Wiren Board web UI using the built-in configuration editor
+
 ## 0.3
 
 * Settings moved to Integrations, with the Wiren Board language and color scheme

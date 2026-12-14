@@ -3,5 +3,5 @@
 
 enum AppVersion {
     // Two numbers only; releases use a matching v<version> tag and changelog section.
-    static let current = "0.3"
+    static let current = "0.4"
 }
